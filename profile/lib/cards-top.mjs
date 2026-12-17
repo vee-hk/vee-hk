@@ -352,79 +352,119 @@ export async function renderAboutCard(config, themeMode) {
 }
 
 /**
- * Card 3: Stack (1280 x 326)
- * 2 rows x 8 square tiles (16 languages, game engines & dev tools) flipping in sequentially.
+ * Card 3: Layered Architecture Stack (1280 x 362)
+ * Organizes tools logically by architectural layer (Gameplay & 3D -> UI & Frontend -> Data & Workflow),
+ * pairing each icon with its concrete engineering role rather than dumping a flat icon cloud.
  */
 export async function renderStackCard(config, themeMode) {
   const t = THEMES[themeMode];
   const width = 1280;
-  const height = 326;
-  const items = (config.stack || []).slice(0, 16);
+  const layers = Array.isArray(config.stackLayers) && config.stackLayers.length > 0
+    ? config.stackLayers.slice(0, 3)
+    : [
+        {
+          id: '01',
+          title: 'STACK',
+          caption: 'Tools & languages',
+          items: (config.stack || []).slice(0, 3).map((x) => ({ ...x, role: '' }))
+        }
+      ];
 
-  const usedText = `stack ls ~/stack | wc -l ${items.length} ${items.map((x) => x.name).join('')}`;
-  const fontCss = await embedJetBrainsMono(usedText, [400, 600, 700]);
+  const rowH = 78;
+  const rowGap = 14;
+  const startY = 76;
+  const height = startY + layers.length * rowH + Math.max(0, layers.length - 1) * rowGap + 24;
+  const totalItems = layers.reduce((sum, l) => sum + (l.items?.length || 0), 0);
 
-  const cols = 8;
+  const allTextParts = [
+    `stack architecture gameplay interface workflow ${layers.length} layers ${totalItems} tools`
+  ];
+  for (const layer of layers) {
+    allTextParts.push(`${layer.id} ${layer.title} ${layer.caption}`);
+    for (const item of layer.items || []) {
+      allTextParts.push(`${item.name} ${item.role || ''}`);
+    }
+  }
+  const fontCss = await embedJetBrainsMono(allTextParts.join(' '), [400, 600, 700]);
+
   const padX = 38;
-  const startY = 80;
-  const gapX = 14;
-  const gapY = 14;
-  const tileW = (width - padX * 2 - gapX * (cols - 1)) / cols; // ~138.25
-  const tileH = 104;
+  const labelW = 266;
+  const cardsStartX = padX + labelW + 20;
+  const cardsSpan = width - padX - cardsStartX;
+  const cardGap = 14;
 
-  let tilesSvg = '';
+  let rowsSvg = '';
   let styleCss = `
     @keyframes tileFlip {
-      0%, 68% { opacity: 1; transform: scale(1); }
-      74%, 79% { opacity: 0; transform: scale(0.92); }
-      89%, 100% { opacity: 1; transform: scale(1); }
+      0%, 68% { opacity: 1; transform: translateY(0); }
+      74%, 79% { opacity: 0; transform: translateY(6px); }
+      89%, 100% { opacity: 1; transform: translateY(0); }
     }
   `;
 
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i];
-    const row = Math.floor(i / cols);
-    const col = i % cols;
-    const x = padX + col * (tileW + gapX);
-    const y = startY + row * (tileH + gapY);
-    const cx = x + tileW / 2;
-    const cy = y + tileH / 2;
-    const iconSize = 32;
-    const iconX = cx - iconSize / 2;
-    const iconY = y + 20;
-    const delay = (col * 0.09 + row * 0.2).toFixed(2);
-    const cornerShade = t.squares[1 + ((row + col) % 4)];
+  let tileIdx = 0;
+  for (let r = 0; r < layers.length; r++) {
+    const layer = layers[r];
+    const items = (layer.items || []).slice(0, 4);
+    const y = startY + r * (rowH + rowGap);
+    const accentColor = t.squares[4 - Math.min(2, r)];
+    const tileW = (cardsSpan - cardGap * Math.max(0, items.length - 1)) / Math.max(1, items.length);
 
-    styleCss += `.tk${i} { transform-origin: ${cx.toFixed(1)}px ${cy.toFixed(1)}px; animation: tileFlip 13s ease-out ${delay}s infinite; }\n`;
-
-    tilesSvg += `
-    <g class="tk${i}">
-      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${tileW.toFixed(1)}" height="${tileH}" rx="12" fill="${t.tileBg}" stroke="${t.tileBorder}" stroke-width="1.2"/>
-      <rect x="${(x + tileW - 16).toFixed(1)}" y="${(y + 10).toFixed(1)}" width="6" height="6" rx="1.5" fill="${cornerShade}" opacity="0.85"/>
-      <g transform="translate(${iconX.toFixed(1)}, ${iconY.toFixed(1)})">
-        ${getIconSvg(item.slug, themeMode, iconSize)}
-      </g>
-      <text x="${cx.toFixed(1)}" y="${(y + 78).toFixed(1)}" text-anchor="middle" fill="${t.text}" font-size="13" font-weight="600">${escapeXml(item.name)}</text>
+    rowsSvg += `
+    <g id="layer-${r}">
+      <rect x="${padX}" y="${y}" width="${labelW}" height="${rowH}" rx="12" fill="${t.bgInner}" stroke="${t.border}" stroke-width="1"/>
+      <rect x="${padX}" y="${y + 14}" width="4" height="${rowH - 28}" rx="2" fill="${accentColor}"/>
+      <text x="${padX + 18}" y="${y + 33}" fill="${t.accent}" font-size="11" font-weight="700" letter-spacing="0.8">${escapeXml(layer.id)} · ${escapeXml(layer.title)}</text>
+      <text x="${padX + 18}" y="${y + 54}" fill="${t.textSecondary}" font-size="12" font-weight="400">${escapeXml(layer.caption)}</text>
     </g>`;
+
+    for (let c = 0; c < items.length; c++) {
+      const item = items[c];
+      const x = cardsStartX + c * (tileW + cardGap);
+      const delay = (r * 0.24 + c * 0.1).toFixed(2);
+      const pipShade = t.squares[2 + ((r + c) % 3)];
+      const iconBox = 44;
+      const iconBoxX = x + 16;
+      const iconBoxY = y + (rowH - iconBox) / 2;
+
+      styleCss += `.tk${tileIdx} { animation: tileFlip 13s ease-out ${delay}s infinite; }\n`;
+
+      rowsSvg += `
+      <g class="tk${tileIdx}">
+        <rect x="${x.toFixed(1)}" y="${y}" width="${tileW.toFixed(1)}" height="${rowH}" rx="12" fill="${t.tileBg}" stroke="${t.tileBorder}" stroke-width="1.2"/>
+        <rect x="${(x + tileW - 16).toFixed(1)}" y="${y + 10}" width="6" height="6" rx="1.5" fill="${pipShade}" opacity="0.85"/>
+        <rect x="${iconBoxX.toFixed(1)}" y="${iconBoxY.toFixed(1)}" width="${iconBox}" height="${iconBox}" rx="10" fill="${t.bg}" stroke="${t.border}" stroke-width="1"/>
+        <g transform="translate(${(iconBoxX + 9).toFixed(1)}, ${(iconBoxY + 9).toFixed(1)})">
+          ${getIconSvg(item.slug, themeMode, 26)}
+        </g>
+        <text x="${(iconBoxX + iconBox + 14).toFixed(1)}" y="${y + 34}" fill="${t.text}" font-size="14.5" font-weight="700">${escapeXml(item.name)}</text>
+        <text x="${(iconBoxX + iconBox + 14).toFixed(1)}" y="${y + 54}" fill="${t.textMuted}" font-size="11.5" font-weight="400">${escapeXml(item.role || '')}</text>
+      </g>`;
+
+      tileIdx += 1;
+    }
   }
+
+  const badgeText = `${layers.length} layers · ${totalItems} tools`;
+  const badgeW = Math.round(badgeText.length * 7.6 + 24);
 
   const bodySvg = `
     <g id="card-header">
       <rect x="38" y="28" width="12" height="12" rx="2.5" fill="${t.squares[4]}"/>
       <text x="60" y="39" fill="${t.text}" font-size="15" font-weight="700">stack</text>
-      <text x="128" y="39" fill="${t.textMuted}" font-size="13.5" font-weight="400">ls ~/stack | wc -l</text>
-      <rect x="${width - 84}" y="22" width="46" height="24" rx="6" fill="${t.badgeBg}" stroke="${t.badgeBorder}" stroke-width="1"/>
-      <text x="${width - 61}" y="38" text-anchor="middle" fill="${t.badgeText}" font-size="12.5" font-weight="700">${items.length}</text>
+      <text x="128" y="39" fill="${t.textMuted}" font-size="13.5" font-weight="400">architecture // gameplay -&gt; interface -&gt; workflow</text>
+      <rect x="${width - 38 - badgeW}" y="22" width="${badgeW}" height="24" rx="6" fill="${t.badgeBg}" stroke="${t.badgeBorder}" stroke-width="1"/>
+      <text x="${width - 38 - badgeW / 2}" y="38" text-anchor="middle" fill="${t.badgeText}" font-size="12" font-weight="700">${escapeXml(badgeText)}</text>
       <line x1="38" y1="58" x2="${width - 38}" y2="58" stroke="${t.border}" stroke-width="1"/>
     </g>
-    ${tilesSvg}
+    ${rowsSvg}
   `;
 
   return cardFrame({
     width,
     height,
     themeMode,
-    title: `Tech Stack (${items.length} languages and tools)`,
+    title: `Architecture Stack (${layers.length} layers, ${totalItems} tools)`,
     fontCss,
     styleCss,
     bodySvg

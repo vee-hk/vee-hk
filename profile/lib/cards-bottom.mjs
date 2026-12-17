@@ -43,7 +43,7 @@ export async function renderProjectsHeadingCard(config, themeMode) {
   const height = 74;
   const rightX = width - 34;
 
-  const countText = `${projects.length} builds`;
+  const countText = `${projects.length} ${projects.length === 1 ? 'repo' : 'repos'}`;
   const pillWidth = Math.round(countText.length * charWidth(11) + 24);
   const pillX = rightX - pillWidth;
 
@@ -64,7 +64,7 @@ export async function renderProjectsHeadingCard(config, themeMode) {
     <rect x="26" y="29" width="18" height="18" rx="5" fill="${t.accent}" opacity="0.22"/>
     <rect x="30" y="33" width="10" height="10" rx="2.5" fill="${t.accentStrong}"/>
     <text x="56" y="44" font-size="20" font-weight="700" fill="${t.text}">projects</text>
-    <text x="166" y="44" font-size="13" fill="${t.textMuted}">// featured worlds &amp; builds</text>
+    <text x="166" y="44" font-size="13" fill="${t.textMuted}">// public repositories</text>
     <g>
       ${strip}
     </g>
