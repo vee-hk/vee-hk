@@ -1,0 +1,5 @@
+node_modules/
+profile/data/
+profile/preview-shots/
+.DS_Store
+Thumbs.db
