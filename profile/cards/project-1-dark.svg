@@ -36,8 +36,7 @@
       <path d="M1 9 L9 1"/>
       <path d="M3 1 H9 V7"/>
     </g>
-    <text x="26" y="72" font-size="13" fill="#B3A4CC">Custom FiveM loading screen crafted for immersive Hong Kong</text>
-    <text x="26" y="96" font-size="13" fill="#B3A4CC">roleplay servers.</text>
+    <text x="26" y="72" font-size="13" fill="#B3A4CC">Custom FiveM loading screen built for Hong Kong roleplay servers.</text>
     <line x1="26" y1="140" x2="596" y2="140" stroke="#2D1F45" stroke-width="1" opacity="0.7"/>
     <circle cx="32" cy="170" r="5" fill="#F7DF1E"/>
     <text x="44" y="174" font-size="12" font-weight="500" fill="#B3A4CC">JavaScript</text>
