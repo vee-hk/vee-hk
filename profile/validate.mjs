@@ -4,27 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
+const CONFIG_PATH = path.join(__dirname, 'config.json');
+const DATA_PATH = path.join(__dirname, 'data', 'github.json');
 const CARDS_DIR = path.join(__dirname, 'cards');
 const README_PATH = path.join(ROOT_DIR, 'README.md');
-
-const EXPECTED_BASES = [
-  'header',
-  'about',
-  'stack',
-  'stats',
-  'languages',
-  'streak',
-  'projects-heading',
-  'project-1',
-  'project-2',
-  'project-3',
-  'project-4',
-  'link-1',
-  'link-2',
-  'link-3',
-  'link-4',
-  'footer'
-];
 
 const MAX_BYTES = 150 * 1024;
 
@@ -56,12 +39,50 @@ function checkXmlBalance(content, filename) {
   return errors;
 }
 
+async function hasLiveData() {
+  try {
+    const raw = JSON.parse(await fs.readFile(DATA_PATH, 'utf8'));
+    return Boolean(raw && raw.isSample === false);
+  } catch {
+    return false;
+  }
+}
+
 async function main() {
+  const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
+  const live = await hasLiveData();
+  const showTelemetry = live || Boolean(config.showTelemetryWhenSample);
+  const projectCount = Math.min(4, (config.projects || []).length);
+  const linkCount = Math.min(4, (config.links || []).length);
+
+  const generatedBases = [
+    'header',
+    'about',
+    'stack',
+    'stats',
+    'languages',
+    'streak',
+    'projects-heading',
+    ...Array.from({ length: projectCount }, (_, i) => `project-${i + 1}`),
+    ...Array.from({ length: linkCount }, (_, i) => `link-${i + 1}`),
+    'footer'
+  ];
+
+  const readmeRequiredBases = [
+    'header',
+    'about',
+    'stack',
+    ...(showTelemetry ? ['stats', 'languages', 'streak'] : []),
+    ...(projectCount > 0 ? ['projects-heading', ...Array.from({ length: projectCount }, (_, i) => `project-${i + 1}`)] : []),
+    ...Array.from({ length: linkCount }, (_, i) => `link-${i + 1}`),
+    'footer'
+  ];
+
   const errors = [];
   let maxSize = 0;
   let totalSize = 0;
 
-  for (const base of EXPECTED_BASES) {
+  for (const base of generatedBases) {
     for (const mode of ['dark', 'light']) {
       const filename = `${base}-${mode}.svg`;
       const fullPath = path.join(CARDS_DIR, filename);
@@ -72,8 +93,7 @@ async function main() {
         if (buf.length > MAX_BYTES) {
           errors.push(`${filename}: exceeds 150 KB cap (${(buf.length / 1024).toFixed(1)} KB)`);
         }
-        const text = buf.toString('utf8');
-        errors.push(...checkXmlBalance(text, filename));
+        errors.push(...checkXmlBalance(buf.toString('utf8'), filename));
       } catch {
         errors.push(`${filename}: file missing`);
       }
@@ -81,10 +101,13 @@ async function main() {
   }
 
   const readme = await fs.readFile(README_PATH, 'utf8');
-  for (const base of EXPECTED_BASES) {
+  for (const base of readmeRequiredBases) {
     if (!readme.includes(`${base}-dark.svg`) || !readme.includes(`${base}-light.svg`)) {
       errors.push(`README.md: missing dark/light reference for ${base}`);
     }
+  }
+  if (!showTelemetry && (readme.includes('stats-dark.svg') || readme.includes('streak-dark.svg'))) {
+    errors.push('README.md: sample telemetry cards must stay hidden when live data is unavailable');
   }
   if (!readme.includes('prefers-color-scheme: dark') || !readme.includes('prefers-color-scheme: light')) {
     errors.push('README.md: missing <picture> prefers-color-scheme media queries');
@@ -97,7 +120,7 @@ async function main() {
   }
 
   console.log(
-    `Validation PASSED: ${EXPECTED_BASES.length * 2} SVGs valid | max ${(maxSize / 1024).toFixed(1)} KB | total ${(totalSize / 1024).toFixed(1)} KB | README.md verified.`
+    `Validation PASSED: ${generatedBases.length * 2} SVGs valid (${readmeRequiredBases.length} active cards in README) | max ${(maxSize / 1024).toFixed(1)} KB | total ${(totalSize / 1024).toFixed(1)} KB.`
   );
 }
 

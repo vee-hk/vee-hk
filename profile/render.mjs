@@ -74,36 +74,50 @@ function pictureTag(name, alt, widthAttr) {
   return `<picture><source media="(prefers-color-scheme: dark)" srcset="${darkSrc}"><source media="(prefers-color-scheme: light)" srcset="${lightSrc}"><img alt="${escapeXml(alt)}" src="${darkSrc}" width="${widthAttr}"></picture>`;
 }
 
-function buildReadme(config) {
+function shouldShowTelemetry(config, data) {
+  if (!data.isSample) return true;
+  return Boolean(config.showTelemetryWhenSample);
+}
+
+function buildReadme(config, data) {
   const projects = (config.projects || []).slice(0, 4);
   const links = (config.links || []).slice(0, 4);
+  const showTelemetry = shouldShowTelemetry(config, data);
 
   const lines = [
     `<p align="center">${pictureTag('header', `${config.displayName} — ${config.subtitle}`, '100%')}</p>`,
     '',
     `<p align="center">${pictureTag('about', 'About — git log --graph', '100%')}</p>`,
     '',
-    `<p align="center">${pictureTag('stack', 'Tech Stack — Game Dev and Full-Stack Languages', '100%')}</p>`,
-    '',
-    `<p align="center">${pictureTag('stats', 'GitHub Stats Block Towers', '49%')}&nbsp;${pictureTag('languages', 'Top Languages 10x10 Grid', '49%')}</p>`,
-    '',
-    `<p align="center">${pictureTag('streak', '52-Week Contribution Streak Graph', '100%')}</p>`,
-    '',
-    `<p align="center">${pictureTag('projects-heading', 'Featured Projects', '100%')}</p>`,
+    `<p align="center">${pictureTag('stack', 'Layered Architecture Stack — Gameplay, UI and Workflow', '100%')}</p>`,
     ''
   ];
 
-  if (projects.length >= 2) {
+  if (showTelemetry) {
     lines.push(
-      `<p align="center"><a href="${escapeXml(projects[0].url)}">${pictureTag('project-1', `Project: ${projects[0].name}`, '49%')}</a>&nbsp;<a href="${escapeXml(projects[1].url)}">${pictureTag('project-2', `Project: ${projects[1].name}`, '49%')}</a></p>`,
+      `<p align="center">${pictureTag('stats', 'GitHub Stats Block Towers', '49%')}&nbsp;${pictureTag('languages', 'Top Languages 10x10 Grid', '49%')}</p>`,
+      '',
+      `<p align="center">${pictureTag('streak', '52-Week Contribution Streak Graph', '100%')}</p>`,
       ''
     );
   }
-  if (projects.length >= 4) {
-    lines.push(
-      `<p align="center"><a href="${escapeXml(projects[2].url)}">${pictureTag('project-3', `Project: ${projects[2].name}`, '49%')}</a>&nbsp;<a href="${escapeXml(projects[3].url)}">${pictureTag('project-4', `Project: ${projects[3].name}`, '49%')}</a></p>`,
-      ''
-    );
+
+  if (projects.length > 0) {
+    lines.push(`<p align="center">${pictureTag('projects-heading', 'Public Repositories', '100%')}</p>`, '');
+    for (let i = 0; i < projects.length; i += 2) {
+      const pair = projects.slice(i, i + 2);
+      if (pair.length === 2) {
+        lines.push(
+          `<p align="center"><a href="${escapeXml(pair[0].url)}">${pictureTag(`project-${i + 1}`, `Project: ${pair[0].name}`, '49%')}</a>&nbsp;<a href="${escapeXml(pair[1].url)}">${pictureTag(`project-${i + 2}`, `Project: ${pair[1].name}`, '49%')}</a></p>`,
+          ''
+        );
+      } else {
+        lines.push(
+          `<p align="center"><a href="${escapeXml(pair[0].url)}">${pictureTag(`project-${i + 1}`, `Project: ${pair[0].name}`, '49%')}</a></p>`,
+          ''
+        );
+      }
+    }
   }
 
   if (links.length > 0) {
@@ -119,12 +133,30 @@ function buildReadme(config) {
   return lines.join('\n');
 }
 
-function buildPreviewHtml(config) {
+function buildPreviewHtml(config, data) {
   const projects = (config.projects || []).slice(0, 4);
   const links = (config.links || []).slice(0, 4);
+  const showTelemetry = shouldShowTelemetry(config, data);
 
   const img = (name, alt, cls = 'full') =>
     `<img class="card ${cls}" data-card="${name}" alt="${escapeXml(alt)}" />`;
+
+  const telemetryHtml = showTelemetry
+    ? `
+    <div class="row">
+      ${img('stats', 'Stats', 'half')}
+      ${img('languages', 'Languages', 'half')}
+    </div>
+    ${img('streak', 'Streak')}`
+    : '';
+
+  const projectRows = [];
+  for (let i = 0; i < projects.length; i += 2) {
+    const pair = projects.slice(i, i + 2);
+    projectRows.push(
+      `<div class="row two">${pair.map((p, idx) => `<a href="${escapeXml(p.url)}" target="_blank" rel="noreferrer">${img(`project-${i + idx + 1}`, p.name, 'full')}</a>`).join('')}</div>`
+    );
+  }
 
   return `<!doctype html>
 <html lang="en" data-theme="dark">
@@ -164,19 +196,9 @@ function buildPreviewHtml(config) {
   <main class="readme">
     ${img('header', 'Header')}
     ${img('about', 'About')}
-    ${img('stack', 'Stack')}
-    <div class="row">
-      ${img('stats', 'Stats', 'half')}
-      ${img('languages', 'Languages', 'half')}
-    </div>
-    ${img('streak', 'Streak')}
+    ${img('stack', 'Stack')}${telemetryHtml}
     ${img('projects-heading', 'Projects Heading')}
-    <div class="row two">
-      ${projects.slice(0, 2).map((p, i) => `<a href="${escapeXml(p.url)}" target="_blank" rel="noreferrer">${img(`project-${i + 1}`, p.name, 'full')}</a>`).join('')}
-    </div>
-    <div class="row two">
-      ${projects.slice(2, 4).map((p, i) => `<a href="${escapeXml(p.url)}" target="_blank" rel="noreferrer">${img(`project-${i + 3}`, p.name, 'full')}</a>`).join('')}
-    </div>
+    ${projectRows.join('\n    ')}
     <div class="row four">
       ${links.map((l, i) => `<a href="${escapeXml(l.url)}" target="_blank" rel="noreferrer">${img(`link-${i + 1}`, l.label, 'full')}</a>`).join('')}
     </div>
@@ -242,13 +264,22 @@ async function main() {
     }
   }
 
+  // Remove stale project cards beyond current project count
+  const existingFiles = await fs.readdir(CARDS_DIR);
+  const activeNames = new Set(jobs.map((j) => j.name));
+  for (const fname of existingFiles) {
+    if (fname.endsWith('.svg') && !activeNames.has(fname)) {
+      await fs.unlink(path.join(CARDS_DIR, fname));
+    }
+  }
+
   for (const job of jobs) {
     const svg = await job.render();
     await fs.writeFile(path.join(CARDS_DIR, job.name), svg, 'utf8');
   }
 
-  await fs.writeFile(README_PATH, buildReadme(config), 'utf8');
-  await fs.writeFile(PREVIEW_PATH, buildPreviewHtml(config), 'utf8');
+  await fs.writeFile(README_PATH, buildReadme(config, data), 'utf8');
+  await fs.writeFile(PREVIEW_PATH, buildPreviewHtml(config, data), 'utf8');
 
   console.log(
     `Rendered ${jobs.length} SVG cards (${data.isSample ? 'sample data' : 'live GitHub data'}), README.md, and profile/preview.html.`
