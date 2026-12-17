@@ -10,10 +10,8 @@ on:
       - master
     paths:
       - 'profile/**'
-    paths-ignore:
-      - 'profile/cards/**'
-      - 'profile/preview.html'
-      - 'README.md'
+      - '!profile/cards/**'
+      - '!profile/preview.html'
 
 permissions:
   contents: write
