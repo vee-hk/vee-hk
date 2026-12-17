@@ -1,0 +1,113 @@
+{
+  "username": "vee-hk",
+  "displayName": "VEE",
+  "subtitle": "Hong Kong Gamer & Game Developer",
+  "role": "FiveM RP creator & game dev — Lua, Godot 4, Blender 5, Web & AI",
+  "location": "Hong Kong · GMT+8",
+  "avatar": {
+    "path": "profile/avatar.jpg",
+    "gridSize": 40,
+    "frameObsidian": true
+  },
+  "about": [
+    {
+      "message": "feat(games): building FiveM RP scripts, Godot 4 games & 3D worlds",
+      "date": "today"
+    },
+    {
+      "message": "feat(stack): coding across Lua, GDScript, TypeScript, Rust & Python",
+      "date": "this week"
+    },
+    {
+      "message": "ship(fivem): published loading screens, custom UIs & HK RP systems",
+      "date": "recent"
+    },
+    {
+      "message": "init(hk): Hong Kong gamer who loves playing & building game worlds",
+      "date": "origin"
+    }
+  ],
+  "stack": [
+    { "name": "Lua", "slug": "lua" },
+    { "name": "Godot", "slug": "godotengine" },
+    { "name": "C#", "slug": "csharp" },
+    { "name": "Rust", "slug": "rust" },
+    { "name": "FiveM", "slug": "fivem" },
+    { "name": "Blender", "slug": "blender" },
+    { "name": "Three.js", "slug": "threedotjs" },
+    { "name": "Python", "slug": "python" },
+    { "name": "TypeScript", "slug": "typescript" },
+    { "name": "JavaScript", "slug": "javascript" },
+    { "name": "React", "slug": "react" },
+    { "name": "HTML/CSS", "slug": "htmlcss" },
+    { "name": "Tailwind", "slug": "tailwindcss" },
+    { "name": "Node.js", "slug": "nodedotjs" },
+    { "name": "SQL", "slug": "mysql" },
+    { "name": "Git", "slug": "git" }
+  ],
+  "projects": [
+    {
+      "name": "vex_loadingscreen",
+      "url": "https://github.com/vee-hk/vex_loadingscreen",
+      "description": "Custom FiveM loading screen crafted for immersive Hong Kong roleplay servers.",
+      "language": "JavaScript",
+      "languageColor": "#F7DF1E",
+      "tags": ["FiveM", "NUI", "Loading UI"]
+    },
+    {
+      "name": "fivem-kick-Revise",
+      "url": "https://github.com/vee-hk/fivem-kick-Revise",
+      "description": "Revised FiveM moderation script to kick players with clean style and feedback.",
+      "language": "Lua",
+      "languageColor": "#6C8CFF",
+      "tags": ["FiveM", "Lua", "RP Tool"]
+    },
+    {
+      "name": "hk-life-godot",
+      "url": "https://github.com/vee-hk?tab=repositories",
+      "description": "Slice-of-life Hong Kong indie game built in Godot 4.7 with custom local districts.",
+      "language": "GDScript",
+      "languageColor": "#478CBF",
+      "tags": ["Godot 4", "Indie Game", "Hong Kong"]
+    },
+    {
+      "name": "hk-3d-worlds",
+      "url": "https://github.com/vee-hk?tab=repositories",
+      "description": "Authentic Hong Kong 3D props, food assets & MLO interiors baked in Blender 5.",
+      "language": "Blender",
+      "languageColor": "#F59E0B",
+      "tags": ["Blender 5", "Cycles PBR", "GTA V"]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "handle": "@vee-hk",
+      "url": "https://github.com/vee-hk",
+      "slug": "github"
+    },
+    {
+      "label": "Discord",
+      "handle": "Join Community",
+      "url": "https://discord.gg/t3hm9ZkwHK",
+      "slug": "discord"
+    },
+    {
+      "label": "FiveM",
+      "handle": "HK RP Builds",
+      "url": "https://github.com/vee-hk?tab=repositories",
+      "slug": "fivem"
+    },
+    {
+      "label": "Email",
+      "handle": "pyw6878@gmail.com",
+      "url": "mailto:pyw6878@gmail.com",
+      "slug": "gmail"
+    }
+  ],
+  "footer": {
+    "command": "git push origin main",
+    "status": "Everything up-to-date",
+    "tag": "Hong Kong · Nether Portal Edition"
+  }
+}
