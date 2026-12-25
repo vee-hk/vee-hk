@@ -1,13 +1,23 @@
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/header-light.svg"><img alt="VEE — FiveM &amp; Game Developer · Hong Kong" src="./profile/cards/header-dark.svg" width="100%"></picture></p>
+# Vee
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/about-light.svg"><img alt="About — git log --graph" src="./profile/cards/about-dark.svg" width="100%"></picture></p>
+FiveM gameplay developer and GTA V 3D asset creator based in Hong Kong (UTC+8).
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/stack-light.svg"><img alt="Layered Architecture Stack — Gameplay, UI and Workflow" src="./profile/cards/stack-dark.svg" width="100%"></picture></p>
+I work on standalone and framework-bridged FiveM server scripts, CEF-safe NUI interfaces, and custom 3D props and interiors for roleplay servers.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-heading-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/projects-heading-light.svg"><img alt="Public Repositories" src="./profile/cards/projects-heading-dark.svg" width="100%"></picture></p>
+## Public Repositories
 
-<p align="center"><a href="https://github.com/vee-hk/vex_loadingscreen"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-1-light.svg"><img alt="Project: vex_loadingscreen" src="./profile/cards/project-1-dark.svg" width="49%"></picture></a>&nbsp;<a href="https://github.com/vee-hk/fivem-kick-Revise"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-2-light.svg"><img alt="Project: fivem-kick-Revise" src="./profile/cards/project-2-dark.svg" width="49%"></picture></a></p>
+| Repository | Stack | Summary |
+| --- | --- | --- |
+| [vex_loadingscreen](https://github.com/vee-hk/vex_loadingscreen) | JavaScript, HTML, CSS | Standalone FiveM loading screen with `loadProgress` telemetry, cursor-enabled volume controls, and CEF-safe styling. |
+| [fivem-kick-Revise](https://github.com/vee-hk/fivem-kick-Revise) | Lua | Standalone rewrite of `sizan19/fivem-kick` with server-only configuration, Discord/ACE permissions, batched mass kick, and webhook logging. |
 
-<p align="center"><a href="https://github.com/vee-hk"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-1-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/link-1-light.svg"><img alt="GitHub — @vee-hk" src="./profile/cards/link-1-dark.svg" width="23.5%"></picture></a>&nbsp;<a href="https://discord.gg/t3hm9ZkwHK"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-2-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/link-2-light.svg"><img alt="Discord — Join Community" src="./profile/cards/link-2-dark.svg" width="23.5%"></picture></a>&nbsp;<a href="https://github.com/vee-hk?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-3-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/link-3-light.svg"><img alt="Repositories — Public Builds" src="./profile/cards/link-3-dark.svg" width="23.5%"></picture></a>&nbsp;<a href="mailto:pyw6878@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-4-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/link-4-light.svg"><img alt="Email — pyw6878@gmail.com" src="./profile/cards/link-4-dark.svg" width="23.5%"></picture></a></p>
+## Core Stack
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./profile/cards/footer-light.svg"><img alt="git push origin main — Everything up-to-date" src="./profile/cards/footer-dark.svg" width="100%"></picture></p>
+- **Gameplay & Server:** Lua 5.4, FiveM (Legacy & Enhanced), ESX, Qbox, `ox_lib`, `ox_inventory`, `ox_target`
+- **NUI & Tooling:** JavaScript, TypeScript, HTML, CSS (FiveM CEF), Node.js
+- **Data & 3D Assets:** SQL (`oxmysql`), Blender, CodeWalker
+
+## Contact
+
+- Discord: [discord.gg/t3hm9ZkwHK](https://discord.gg/t3hm9ZkwHK)
+- Email: `pyw6878@gmail.com`
